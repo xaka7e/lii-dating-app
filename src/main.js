@@ -1,9 +1,18 @@
 import './style.css'
 
 const tg = window.Telegram?.WebApp
-tg?.ready()
-tg?.expand()
-try { tg?.setHeaderColor('#100d18'); tg?.setBackgroundColor('#100d18') } catch {}
+if (tg) {
+  try {
+    tg.ready()
+    tg.expand()
+    tg.setHeaderColor('#100d18')
+    tg.setBackgroundColor('#100d18')
+    tg.setBottomBarColor?.('#17111f')
+    tg.disableVerticalSwipes?.()
+  } catch (error) {
+    console.warn('Telegram Mini App setup:', error)
+  }
+}
 
 const state = { tab: 'discover', selected: new Set(), liked: new Set(), profile: { name: '', age: '', city: '', about: '', instagram: '', telegram: '', tiktok: '', todayStatus: '' } }
 const goals = ['❤️ Отношения','🥂 Свидание','🔥 Без обязательств','🍸 Компания','💬 Общение','🤝 Друзья','🏡 Я здесь новенький','⚡ Свободен сегодня']
