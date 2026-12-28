@@ -31,3 +31,15 @@
 .chat-play-area{grid-template-columns:minmax(0,1fr) 70px;gap:8px}
 .chat-conversation{border-right:0;padding-right:0}
 @media(max-width:380px){.chat-play-area{grid-template-columns:minmax(0,1fr) 66px;gap:6px}.love-rail{width:66px;min-width:66px}}
+
+/* Refined, lightweight chat reactions */
+.love-rail{width:66px;min-width:66px;padding:2px 0;gap:10px;border:0;background:transparent;box-shadow:none}
+.rail-title{display:none}.rail-score{font-size:17px;color:#eaa1cf;font-weight:750}
+.rail-track{height:54px;width:3px;background:#3d3042}.rail-fill{background:#e58bc3}
+.rail-level{font-size:9px;color:#bba6bc}.rail-level small{font-size:8px}
+.rail-daily{font-size:10px;color:#cdb4c9}.rail-daily small{display:inline;margin-left:3px}
+.rail-action{width:40px;height:40px;min-height:40px;border:0;border-radius:50%;background:rgba(231,128,190,.09);color:#eea3d0;font-size:19px;display:flex;align-items:center;justify-content:center;position:relative}
+.rail-action small{position:absolute;top:42px;font-size:8px;font-weight:500;color:#bba6bc;white-space:nowrap}
+.rail-action.super{border:0;background:rgba(144,132,255,.10);color:#a9a5ff}
+.rail-note{font-size:8px;color:#a995aa;line-height:1.25}
+.ai-section{margin:18px 0 12px;width:100%}.ai-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:13px 4px;border:0;border-top:1px solid #49364f;border-bottom:1px solid #49364f;border-radius:0;background:transparent;color:#f09acb;font-size:13px;font-weight:800;text-align:left}.ai-toggle-right{font-size:10px;font-weight:500;color:#bbaec5}.ai-section .ai-card{margin-top:8px;padding:13px;border:0;border-radius:12px;background:rgba(85,48,81,.18)}.ai-section .ai-card p{margin:0 0 11px;font-size:12px;color:#d4c4da;line-height:1.45}
