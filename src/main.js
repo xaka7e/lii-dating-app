@@ -25,10 +25,10 @@ function toast(text) { if (tg?.showAlert) tg.showAlert(text); else window.alert(
 function normalizeSocialLink(platform, raw) {
  const value = (raw || '').trim()
  if (!value) return ''
- const candidate = /^https?:\\/\\//i.test(value) ? value : 'https://' + value.replace(/^@/, '')
+ const candidate = /^https?:\/\//i.test(value) ? value : 'https://' + value.replace(/^@/, '')
  try {
   const url = new URL(candidate)
-  const host = url.hostname.toLowerCase().replace(/^www\\./,'')
+  const host = url.hostname.toLowerCase().replace(/^www\./,'')
   const allowed = {
    instagram: ['instagram.com'],
    telegram: ['t.me','telegram.me'],
