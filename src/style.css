@@ -14,3 +14,20 @@
 
 /* Chat layout repair: keep the conversation and Love Meter in one compact row; AI helper and composer stay full width below. */
 .chat-card{min-width:0;width:100%}.chat-head>div:nth-child(2){min-width:0;flex:1}.chat-head>div:nth-child(2) small{white-space:normal;overflow-wrap:anywhere}.chat-play-area{width:100%;grid-template-columns:minmax(0,1fr) 86px;gap:9px;align-items:start}.chat-conversation{width:100%;min-width:0;min-height:190px;padding-right:8px}.chat-conversation .messages{width:100%;min-width:0;min-height:170px}.chat-conversation .bubble{max-width:100%;overflow-wrap:anywhere}.love-rail{width:86px;min-width:0}.ai-card,.composer,.chat-card>.footnote{width:100%;min-width:0}.composer input{flex:1;min-width:0}@media(max-width:380px){.chat-play-area{grid-template-columns:minmax(0,1fr) 78px;gap:7px}.love-rail{width:78px}}
+
+/* Minimal Love Meter: no card, no outlines, only a slim progress strip and small actions. */
+.love-rail{width:78px;min-width:78px;padding:4px 2px;gap:7px;border:0;border-radius:0;background:transparent;box-shadow:none}
+.rail-title{font-size:8px;letter-spacing:.7px;color:#c98bb6}
+.rail-score{font-size:18px;font-weight:750;color:#e7a0ca}
+.rail-track{height:72px;width:4px;border-radius:8px;background:#49364e}
+.rail-fill{border-radius:8px;background:#d77bb5}
+.rail-level{font-size:9px;color:#c5a9bf}.rail-level small,.rail-daily small{font-size:8px}
+.rail-daily{font-size:10px;color:#d8b5cd}
+.rail-action{width:auto;min-width:0;min-height:0;padding:3px 2px;border:0;border-radius:0;background:transparent;color:#e8a4ce;font-size:19px;gap:0}
+.rail-action small{font-size:9px;color:#c5a9bf}
+.rail-action.super{border:0;background:transparent;color:#e6a0d2}
+.rail-action:disabled{opacity:.3}
+.rail-note{font-size:8px;line-height:1.4;color:#a995aa}
+.chat-play-area{grid-template-columns:minmax(0,1fr) 70px;gap:8px}
+.chat-conversation{border-right:0;padding-right:0}
+@media(max-width:380px){.chat-play-area{grid-template-columns:minmax(0,1fr) 66px;gap:6px}.love-rail{width:66px;min-width:66px}}
