@@ -14,7 +14,7 @@ if (tg) {
   }
 }
 
-const state = { registrationStep: 1, tab: 'discover', selected: new Set(), liked: new Set(), profile: { name: '', age: '', city: '', about: '', instagram: '', telegram: '', tiktok: '', todayStatus: '' } }
+const state = { registrationStep: 1, tab: 'discover', selected: new Set(), liked: new Set(), profile: { name: '', age: '', birthDate: '', city: '', country: '', languages: [], about: '', acceptedTerms: false, photoPreview: '', instagram: '', telegram: '', tiktok: '', todayStatus: '' } }
 const goals = ['❤️ Отношения','🥂 Свидание','🔥 Без обязательств','🍸 Компания','💬 Общение','🤝 Друзья','🏡 Я здесь новенький','⚡ Свободен сегодня']
 const todayStatuses = ['🚶 Просто погулять','🎬 Сходить в кино','☕ Выпить кофе','🍽️ Поужинать','🌆 Посмотреть город','🎶 Сходить на мероприятие','💬 Познакомиться и пообщаться','🏔️ Съездить куда-нибудь']
 const people = [
