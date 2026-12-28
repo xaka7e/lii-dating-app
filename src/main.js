@@ -5,7 +5,7 @@ tg?.ready()
 tg?.expand()
 try { tg?.setHeaderColor('#100d18'); tg?.setBackgroundColor('#100d18') } catch {}
 
-const state = { tab: 'discover', selected: new Set(), liked: new Set(), profile: { name: '', age: '', city: '', about: '' } }
+const state = { tab: 'discover', selected: new Set(), liked: new Set(), profile: { name: '', age: '', city: '', about: '', instagram: '', telegram: '', tiktok: '' } }
 const goals = ['❤️ Отношения','🥂 Свидание','🔥 Без обязательств','🍸 Компания','💬 Общение','🤝 Друзья','🏡 Я здесь новенький','⚡ Свободен сегодня']
 const people = [
  {name:'Sofia',age:25,city:'Zürich, Switzerland',distance:'18 km',about:'Люблю путешествия, уютные вечера и новые знакомства.',languages:'Украинский · Немецкий · Английский',interests:'✈️ Путешествия　☕ Кофе　🏔️ Горы'},
@@ -21,6 +21,34 @@ let draft = ''
 const app = document.querySelector('#app')
 const escapeHtml = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 function toast(text) { if (tg?.showAlert) tg.showAlert(text); else window.alert(text) }
+
+function normalizeSocialLink(platform, raw) {
+ const value = (raw || '').trim()
+ if (!value) return ''
+ const candidate = /^https?:\\/\\//i.test(value) ? value : 'https://' + value.replace(/^@/, '')
+ try {
+  const url = new URL(candidate)
+  const host = url.hostname.toLowerCase().replace(/^www\\./,'')
+  const allowed = {
+   instagram: ['instagram.com'],
+   telegram: ['t.me','telegram.me'],
+   tiktok: ['tiktok.com']
+  }[platform]
+  if (!allowed.includes(host) || !url.pathname || url.pathname === '/') return null
+  return url.href
+ } catch { return null }
+}
+function renderSocialLinks(profile) {
+ const items = [
+  ['instagram','Instagram','◎'],
+  ['telegram','Telegram','➤'],
+  ['tiktok','TikTok','♪']
+ ].map(([key,label,icon]) => {
+  const url = profile[key] ? normalizeSocialLink(key,profile[key]) : ''
+  return url ? `<a class="social-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><span>${icon}</span>${label}<span class="social-open">↗</span></a>` : ''
+ }).filter(Boolean)
+ return items.length ? `<div class="social-preview-title">Ссылки в твоём профиле</div><div class="social-links">${items.join('')}</div>` : ''
+}
 function render() {
  const person = people[personIndex % people.length]
  app.innerHTML = `
@@ -34,7 +62,7 @@ function render() {
  <section class="screen ${state.tab==='wishes'?'active':''}" id="wishes"><div class="eyebrow">YOUR MOOD, YOUR CHOICE</div><h1>Чего хочется сегодня?</h1><p class="muted">Выбирай несколько вариантов. Ты можешь менять их когда угодно.</p><div class="goal-grid">${goals.map(g=>`<button class="goal ${state.selected.has(g)?'chosen':''}" data-goal="${escapeHtml(g)}">${g}<span>${state.selected.has(g)?'✓':'＋'}</span></button>`).join('')}</div><p class="selection-note">${state.selected.size?'Выбрано: '+[...state.selected].join(' · '):'Пока ничего не выбрано'}</p><p class="footnote">В рабочей версии временные статусы можно будет выключать в любой момент.</p></section>
  <section class="screen ${state.tab==='chat'?'active':''}" id="chat"><div class="eyebrow">MESSAGES</div><h1>Твой чат</h1><div class="chat-card"><div class="chat-head"><div class="avatar">S</div><div><strong>Sofia</strong><small>Демонстрационный диалог</small></div><span class="online-dot"></span></div><div class="messages">${messages.map(m=>`<div class="bubble ${m.from==='me'?'mine':''}">${escapeHtml(m.text)}</div>`).join('')}</div><div class="ai-card"><div class="ai-title">✦ LII AI LOVER</div><p>Живые формулировки, юмор и флирт — в твоей манере, без шаблонных фраз.</p><div class="chips"><button class="chip" data-suggestion="Слушай, у меня ощущение, что с тобой скучно не бывает 😄">Естественно</button><button class="chip" data-suggestion="Так, кажется, у тебя есть интересная история 😏">С флиртом</button><button class="chip" data-suggestion="Ахах, ладно, этот ответ я запомню 😂">С юмором</button></div></div><form id="message-form" class="composer"><input id="message-input" autocomplete="off" placeholder="Написать сообщение…" value="${escapeHtml(draft)}"/><button class="send" type="submit">➤</button></form><p class="footnote">Чат демонстрационный. Отправка реальным пользователям ещё не подключена.</p></div></section>
  <section class="screen ${state.tab==='night'?'active':''}" id="night"><div class="night-hero">☾</div><div class="eyebrow">PRIVATE · VOLUNTARY · 18+</div><h1>LII NIGHT</h1><div class="panel"><span class="premium-tag">PREMIUM CONCEPT</span><p>Отдельный добровольный режим для совершеннолетних пользователей. Он скрыт от обычного поиска и доступен только участникам, которые сами его включили.</p><button class="btn ${nightEnabled?'btn-ghost':'btn-primary'} full" id="night-toggle">${nightEnabled?'Выключить демо-режим':'Включить демо-режим'}</button><p class="footnote">Подписка и проверка возраста пока не подключены.</p></div></section>
- <section class="screen ${state.tab==='profile'?'active':''}" id="profile"><div class="eyebrow">YOUR SPACE</div><h1>Создай свой профиль</h1><div class="panel"><div class="profile-avatar">＋</div><label>Имя<input id="p-name" placeholder="Как тебя зовут?" value="${escapeHtml(state.profile.name)}"></label><label>Возраст<input id="p-age" type="number" min="18" placeholder="18+" value="${escapeHtml(state.profile.age)}"></label><label>Город и страна<input id="p-city" placeholder="Например, Zürich, Switzerland" value="${escapeHtml(state.profile.city)}"></label><label>О себе<textarea id="p-about" rows="3" placeholder="Пара слов о себе…">${escapeHtml(state.profile.about)}</textarea></label><button class="btn btn-primary full" id="save-profile">Сохранить черновик</button><p class="footnote">Данные пока сохраняются только в текущем сеансе. Для настоящей регистрации подключим защищённую базу.</p></div></section>
+ <section class="screen ${state.tab==='profile'?'active':''}" id="profile"><div class="eyebrow">YOUR SPACE</div><h1>Создай свой профиль</h1><div class="panel"><div class="profile-avatar">＋</div><label>Имя<input id="p-name" placeholder="Как тебя зовут?" value="${escapeHtml(state.profile.name)}"></label><label>Возраст<input id="p-age" type="number" min="18" placeholder="18+" value="${escapeHtml(state.profile.age)}"></label><label>Город и страна<input id="p-city" placeholder="Например, Zürich, Switzerland" value="${escapeHtml(state.profile.city)}"></label><label>О себе<textarea id="p-about" rows="3" placeholder="Пара слов о себе…">${escapeHtml(state.profile.about)}</textarea></label><div class="social-heading"><strong>Твои социальные сети</strong><small>Добавь прямые ссылки — другие смогут открыть твои профили.</small></div><label>Instagram<input id="p-instagram" type="url" inputmode="url" placeholder="https://instagram.com/username" value="${escapeHtml(state.profile.instagram||'')}"></label><label>Telegram<input id="p-telegram" type="url" inputmode="url" placeholder="https://t.me/username" value="${escapeHtml(state.profile.telegram||'')}"></label><label>TikTok<input id="p-tiktok" type="url" inputmode="url" placeholder="https://www.tiktok.com/@username" value="${escapeHtml(state.profile.tiktok||'')}"></label><button class="btn btn-primary full" id="save-profile">Сохранить черновик</button><div id="social-preview" class="social-preview">${renderSocialLinks(state.profile)}</div><p class="footnote">Сейчас ссылки сохраняются только в этом сеансе. После подключения базы они будут частью твоей анкеты. Публикуй только те контакты, которыми готов делиться.</p></div></section>
  </main>
  <nav class="bottom-nav">${[['discover','⌕','Поиск'],['wishes','♡','Желания'],['chat','▤','Чат'],['night','☾','Night'],['profile','♙','Профиль']].map(([id,icon,label])=>`<button class="nav-item ${state.tab===id?'active':''}" data-tab="${id}"><span>${icon}</span><small>${label}</small></button>`).join('')}</nav>`
  bind()
@@ -49,6 +77,16 @@ function bind() {
  document.querySelectorAll('[data-suggestion]').forEach(b=>b.onclick=()=>{draft=b.dataset.suggestion;render();document.querySelector('#message-input')?.focus()})
  document.querySelector('#message-input')?.addEventListener('input',e=>draft=e.target.value)
  document.querySelector('#message-form')?.addEventListener('submit',e=>{e.preventDefault();const input=document.querySelector('#message-input');if(input.value.trim()){messages.push({from:'me',text:input.value.trim()});draft='';render()}})
- document.querySelector('#save-profile')?.addEventListener('click',()=>{state.profile={name:document.querySelector('#p-name').value,age:document.querySelector('#p-age').value,city:document.querySelector('#p-city').value,about:document.querySelector('#p-about').value};if(state.profile.age && Number(state.profile.age)<18){toast('LII доступен только с 18 лет.');return}toast('Черновик профиля сохранён в этом сеансе. Регистрация будет подключена отдельно.')})
+ ['name','age','city','about','instagram','telegram','tiktok'].forEach(key=>{const el=document.querySelector('#p-'+key);el?.addEventListener('input',e=>{state.profile[key]=e.target.value})})
+ document.querySelector('#save-profile')?.addEventListener('click',()=>{
+  state.profile={name:document.querySelector('#p-name').value,age:document.querySelector('#p-age').value,city:document.querySelector('#p-city').value,about:document.querySelector('#p-about').value,instagram:document.querySelector('#p-instagram').value,telegram:document.querySelector('#p-telegram').value,tiktok:document.querySelector('#p-tiktok').value}
+  if(state.profile.age && Number(state.profile.age)<18){toast('LII доступен только с 18 лет.');return}
+  for (const key of ['instagram','telegram','tiktok']) if(state.profile[key] && normalizeSocialLink(key,state.profile[key])===null){toast('Проверь ссылку '+({instagram:'Instagram',telegram:'Telegram',tiktok:'TikTok'}[key])+'. Нужна прямая ссылка на профиль.');return}
+  state.profile.instagram=normalizeSocialLink('instagram',state.profile.instagram)
+  state.profile.telegram=normalizeSocialLink('telegram',state.profile.telegram)
+  state.profile.tiktok=normalizeSocialLink('tiktok',state.profile.tiktok)
+  const preview=document.querySelector('#social-preview');if(preview)preview.innerHTML=renderSocialLinks(state.profile)
+  toast('Черновик профиля и ссылки сохранены в этом сеансе.')
+ })
 }
 render()
