@@ -125,19 +125,57 @@ function bind() {
  document.querySelector('#p-city')?.addEventListener('input',e=>state.profile.city=e.target.value)
  document.querySelector('#p-country')?.addEventListener('input',e=>state.profile.country=e.target.value)
  document.querySelectorAll('input[name="profile-language"]').forEach(el=>el.addEventListener('change',()=>{state.profile.languages=[...document.querySelectorAll('input[name="profile-language"]:checked')].map(x=>x.value)}))
- if(!document.documentElement.dataset.liiRegClickBound){
- document.addEventListener('click',async(event)=>{
-  const nextButton=event.target instanceof Element?event.target.closest('#registration-next'):null;
-  if(!nextButton)return;
+ document.querySelector('#registration-next')?.addEventListener('click', async (event) => {
   event.preventDefault();
-  if(state.registrationStep===1){const d=document.querySelector('#p-birth-date')?.value||state.profile.birthDate;const accepted=document.querySelector('#p-terms')?.checked??state.profile.acceptedTerms;state.profile.birthDate=d;state.profile.acceptedTerms=accepted;if(!d||!accepted){toast('Укажи дату рождения и прими правила LII.');return}const dob=new Date(d+'T00:00:00'),now=new Date();let age=now.getFullYear()-dob.getFullYear();if(now.getMonth()<dob.getMonth()||(now.getMonth()===dob.getMonth()&&now.getDate()<dob.getDate()))age--;if(age<18||age>110){toast('LII доступен только с 18 лет.');return}}
-  if(state.registrationStep===2&&!state.profile.name.trim()){toast('Введи имя для профиля.');return}
-  if(state.registrationStep<4){state.registrationStep++;render();return}
-  if(!tg?.initData){toast('Открой LII через Telegram для безопасного сохранения.');return}
-  const button=document.querySelector('#registration-next');button.disabled=true;button.textContent='Сохраняем…'
-  try{const response=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify({displayName:state.profile.name,birthDate:state.profile.birthDate,city:state.profile.city||'Не указан',country:state.profile.country||'Не указана',languages:state.profile.languages.length?state.profile.languages:['Не указаны'],bio:'',acceptedTerms:true})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось сохранить профиль.');toast('Добро пожаловать в LII! Профиль сохранён. ❤️');state.tab='discover';render()}catch(error){toast(error.message);button.disabled=false;button.textContent='Завершить'}
- },true);
- document.documentElement.dataset.liiRegClickBound='1';
- }
+  const button = event.currentTarget;
+  if (state.registrationStep === 1) {
+   const birthDate = document.querySelector('#p-birth-date')?.value || '';
+   const accepted = document.querySelector('#p-terms')?.checked === true;
+   state.profile.birthDate = birthDate;
+   state.profile.acceptedTerms = accepted;
+   if (!birthDate || !accepted) { toast('Укажи дату рождения и прими правила LII.'); return; }
+   const dob = new Date(birthDate + 'T00:00:00');
+   const now = new Date();
+   let age = now.getFullYear() - dob.getFullYear();
+   if (now.getMonth() < dob.getMonth() || (now.getMonth() === dob.getMonth() && now.getDate() < dob.getDate())) age--;
+   if (!Number.isFinite(dob.getTime()) || age < 18 || age > 110) { toast('LII доступен только с 18 лет. Проверь дату рождения.'); return; }
+  }
+  if (state.registrationStep === 2) {
+   state.profile.name = document.querySelector('#p-name')?.value?.trim() || '';
+   if (!state.profile.name) { toast('Введи имя для профиля.'); return; }
+  }
+  if (state.registrationStep < 4) {
+   state.registrationStep += 1;
+   render();
+   return;
+  }
+  if (!tg?.initData) { toast('Открой LII через Telegram для безопасного сохранения.'); return; }
+  button.disabled = true;
+  button.textContent = 'Сохраняем…';
+  try {
+   const response = await fetch('/api/profile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': tg.initData },
+    body: JSON.stringify({
+     displayName: state.profile.name,
+     birthDate: state.profile.birthDate,
+     city: state.profile.city || 'Не указан',
+     country: state.profile.country || 'Не указана',
+     languages: state.profile.languages.length ? state.profile.languages : ['Не указаны'],
+     bio: '',
+     acceptedTerms: true
+    })
+   });
+   const data = await response.json().catch(() => ({}));
+   if (!response.ok) throw new Error(data.error || 'Ошибка сервера (' + response.status + ').');
+   toast('Добро пожаловать в LII! Профиль сохранён. ❤️');
+   state.tab = 'discover';
+   render();
+  } catch (error) {
+   toast(error.message || 'Не удалось сохранить профиль. Попробуй позже.');
+   button.disabled = false;
+   button.textContent = 'Завершить';
+  }
+ });
 }
 render()
