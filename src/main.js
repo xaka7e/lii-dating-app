@@ -125,8 +125,8 @@ function bind() {
  document.querySelector('#p-city')?.addEventListener('input',e=>state.profile.city=e.target.value)
  document.querySelector('#p-country')?.addEventListener('input',e=>state.profile.country=e.target.value)
  document.querySelectorAll('input[name="profile-language"]').forEach(el=>el.addEventListener('change',()=>{state.profile.languages=[...document.querySelectorAll('input[name="profile-language"]:checked')].map(x=>x.value)}))
- app.onclick=async(event)=>{
-  const nextButton=event.target.closest('#registration-next');
+ document.addEventListener('click',async(event)=>{
+  const nextButton=event.target instanceof Element?event.target.closest('#registration-next'):null;
   if(!nextButton)return;
   event.preventDefault();
   if(state.registrationStep===1){const d=document.querySelector('#p-birth-date')?.value||state.profile.birthDate;const accepted=document.querySelector('#p-terms')?.checked??state.profile.acceptedTerms;state.profile.birthDate=d;state.profile.acceptedTerms=accepted;if(!d||!accepted){toast('Укажи дату рождения и прими правила LII.');return}const dob=new Date(d+'T00:00:00'),now=new Date();let age=now.getFullYear()-dob.getFullYear();if(now.getMonth()<dob.getMonth()||(now.getMonth()===dob.getMonth()&&now.getDate()<dob.getDate()))age--;if(age<18||age>110){toast('LII доступен только с 18 лет.');return}}
@@ -135,6 +135,6 @@ function bind() {
   if(!tg?.initData){toast('Открой LII через Telegram для безопасного сохранения.');return}
   const button=document.querySelector('#registration-next');button.disabled=true;button.textContent='Сохраняем…'
   try{const response=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify({displayName:state.profile.name,birthDate:state.profile.birthDate,city:state.profile.city||'Не указан',country:state.profile.country||'Не указана',languages:state.profile.languages.length?state.profile.languages:['Не указаны'],bio:'',acceptedTerms:true})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось сохранить профиль.');toast('Добро пожаловать в LII! Профиль сохранён. ❤️');state.tab='discover';render()}catch(error){toast(error.message);button.disabled=false;button.textContent='Завершить'}
- }
+ },true)
 }
 render()
