@@ -125,8 +125,9 @@ function bind() {
  document.querySelector('#p-city')?.addEventListener('input',e=>state.profile.city=e.target.value)
  document.querySelector('#p-country')?.addEventListener('input',e=>state.profile.country=e.target.value)
  document.querySelectorAll('input[name="profile-language"]').forEach(el=>el.addEventListener('change',()=>{state.profile.languages=[...document.querySelectorAll('input[name="profile-language"]:checked')].map(x=>x.value)}))
- const nextButton=document.querySelector('#registration-next');
- if(nextButton) nextButton.onclick=async(event)=>{
+ app.onclick=async(event)=>{
+  const nextButton=event.target.closest('#registration-next');
+  if(!nextButton)return;
   event.preventDefault();
   if(state.registrationStep===1){const d=document.querySelector('#p-birth-date')?.value||state.profile.birthDate;const accepted=document.querySelector('#p-terms')?.checked??state.profile.acceptedTerms;state.profile.birthDate=d;state.profile.acceptedTerms=accepted;if(!d||!accepted){toast('Укажи дату рождения и прими правила LII.');return}const dob=new Date(d+'T00:00:00'),now=new Date();let age=now.getFullYear()-dob.getFullYear();if(now.getMonth()<dob.getMonth()||(now.getMonth()===dob.getMonth()&&now.getDate()<dob.getDate()))age--;if(age<18||age>110){toast('LII доступен только с 18 лет.');return}}
   if(state.registrationStep===2&&!state.profile.name.trim()){toast('Введи имя для профиля.');return}
