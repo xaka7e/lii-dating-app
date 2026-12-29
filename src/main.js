@@ -134,6 +134,6 @@ function bind() {
   if(!tg?.initData){toast('Открой LII через Telegram для безопасного сохранения.');return}
   const button=document.querySelector('#registration-next');button.disabled=true;button.textContent='Сохраняем…'
   try{const response=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json','X-Telegram-Init-Data':tg.initData},body:JSON.stringify({displayName:state.profile.name,birthDate:state.profile.birthDate,city:state.profile.city||'Не указан',country:state.profile.country||'Не указана',languages:state.profile.languages.length?state.profile.languages:['Не указаны'],bio:'',acceptedTerms:true})});const data=await response.json();if(!response.ok)throw new Error(data.error||'Не удалось сохранить профиль.');toast('Добро пожаловать в LII! Профиль сохранён. ❤️');state.tab='discover';render()}catch(error){toast(error.message);button.disabled=false;button.textContent='Завершить'}
- })
+ }
 }
 render()
